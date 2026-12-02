@@ -11,3 +11,13 @@ htmlcov/
 .ruff_cache/
 .venv/
 venv/
+
+# Verification & Build Artifacts
+.hypothesis/
+coverage.xml
+mutants/
+.mutmut-cache
+rust/target/
+*.db
+*.sqlite
+*.sqlite3

@@ -1,13 +1,20 @@
 # quipu
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Types: Mypy Strict](https://img.shields.io/badge/types-mypy%20strict-blue.svg)](https://mypy-lang.org/)
 
-> **Standalone `QUIPU/2.0` & `QUIPU/1.0` (`.quipu`) Data, Columnar Arithmetic & Cryptographic Provenance Standard**  
-> Zero-dependency, JSON-isomorphic serialization format combining human-ergonomic configs, zero-key-repetition typed tables, inline double-entry verification, taint/mutability metadata, and built-in SHA-256 tamper seals.
+**`quipu`** is a zero-dependency, JSON-isomorphic data format (`QUIPU/2.0` and `QUIPU/1.0`, `.quipu`) combining comment-friendly configs, typed `@table` grids, inline double-entry checks, taint/mutability metadata, and SHA-256 tamper seals backed by a Pure Safe Rust (`#![forbid(unsafe_code)]`) core.
+
+---
+
+## When NOT to Use
+
+- **Arbitrary binary blobs or streaming gigabyte payloads**: `.quipu` enforces `MAX_QUIPU_BYTES` (10 MiB) and UTF-8 text safety; use Parquet, Arrow, or Protobuf for bulk binary columnar streams.
+- **Public-key asymmetric signatures**: `=~` provides deterministic SHA-256 integrity knots for tamper-evidence, not Ed25519/PGP non-repudiation.
+- **Plain JSON interoperability with zero custom tooling**: if downstream consumers cannot run `quipu.loads()` or `quipu to-json`, emit standard JSON directly.
 
 ---
 
@@ -330,4 +337,4 @@ Appendix A of [docs/SPECIFICATION.md](docs/SPECIFICATION.md) ships **6 positive 
 
 ## License
 
-MIT © [Serhii Kupriienko](https://github.com/skupriienko)
+Licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE) and [NOTICE](NOTICE)). Copyright 2026 [Serhii Kupriienko](https://github.com/skupriienko).

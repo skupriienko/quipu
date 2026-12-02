@@ -10,7 +10,6 @@ Implements both QUIPU/2.0 (default) and lossless QUIPU/1.0 (.quipu) compatibilit
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import re
@@ -46,6 +45,7 @@ from .ast_nodes import (
     is_valid_scalar_for_table,
     normalize_quipu_version,
 )
+from .rust_core import compute_seal_fast
 
 _IDENT_START_RE = re.compile(r"[A-Za-z_]")
 _IDENT_CHAR_RE = re.compile(r"[A-Za-z0-9_.\-]")
@@ -1154,8 +1154,8 @@ def serialize_quipu_body(doc: QuipuDocument, *, include_header: bool = True) -> 
 
 def compute_quipu_seal(body_text: str) -> QuipuSeal:
     """Computes deterministic SHA-256 knot seal over canonical serialized body text."""
-    digest = hashlib.sha256(body_text.encode("utf-8")).hexdigest()
-    return QuipuSeal(knot=f"quipu-{digest[:12]}", sha256=digest, reconciled=True)
+    knot, digest = compute_seal_fast(body_text)
+    return QuipuSeal(knot=knot, sha256=digest, reconciled=True)
 
 
 def dump_quipu(

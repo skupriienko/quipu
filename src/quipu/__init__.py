@@ -85,6 +85,7 @@ from .compat import (
     upgrade_quipu_to_v2,
 )
 from .mcp_server import QuipuMCPServer, serve_mcp_stdio
+from .rust_core import active_backend, scan_and_seal
 from .verifier import benchmark_quipu_vs_json, verify, verify_quipu
 
 __version__ = "2.0.0"
@@ -120,6 +121,7 @@ __all__ = [
     "QuipuVerificationError",
     "TopCordSpec",
     "__version__",
+    "active_backend",
     "benchmark_quipu_vs_json",
     "cmd_quipu",
     "compute_quipu_seal",
@@ -160,6 +162,7 @@ __all__ = [
     "render_quipu_micro",
     "sample_quipu",
     "sample_quipu_v1",
+    "scan_and_seal",
     "serialize_quipu_body",
     "serve_mcp_stdio",
     "upgrade_quipu_to_v2",

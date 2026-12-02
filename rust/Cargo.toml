@@ -1,0 +1,17 @@
+[package]
+name = "quipu-rs"
+version = "2.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Pure Safe Rust (#![forbid(unsafe_code)]) zero-dependency SHA-256 sealer and structural validator for QUIPU"
+
+[lib]
+name = "quipu_rs"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "quipu-rs"
+path = "src/main.rs"
+
+[dependencies]
