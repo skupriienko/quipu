@@ -30,8 +30,18 @@ from .compat import (
 from .verifier import benchmark_quipu_vs_json, verify_quipu
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
+_SUPPORTED_PROTOCOL_VERSIONS: frozenset[str] = frozenset(
+    {
+        "2024-11-05",
+        "2025-03-26",
+        "2025-06-18",
+        "2025-11-25",
+        "2026-07-28",
+    }
+)
+_MAX_LINE_BYTES = 4_194_304
 SERVER_NAME = "quipu-mcp"
-SERVER_VERSION = "2.0.0"
+SERVER_VERSION = "2.0.1"
 
 QUIPU_ACTIONS: tuple[str, ...] = (
     "verify",
@@ -308,10 +318,17 @@ class QuipuMCPServer:
             return None
         req_id = request["id"]
         if method == "initialize":
+            params = request.get("params")
+            req_ver = params.get("protocolVersion") if isinstance(params, dict) else None
+            ver = (
+                req_ver
+                if isinstance(req_ver, str) and req_ver in _SUPPORTED_PROTOCOL_VERSIONS
+                else MCP_PROTOCOL_VERSION
+            )
             return _jsonrpc_result(
                 req_id,
                 {
-                    "protocolVersion": MCP_PROTOCOL_VERSION,
+                    "protocolVersion": ver,
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                 },
@@ -328,6 +345,22 @@ class QuipuMCPServer:
         return _jsonrpc_error(req_id, -32601, f"Method not found: {method}")
 
 
+def _read_bounded_line(stream: IO[str], max_bytes: int = _MAX_LINE_BYTES) -> tuple[str, bool]:
+    """Read one line bounded by max_bytes without OOM on unbounded lines."""
+    chunk = stream.readline(max_bytes + 1)
+    if not chunk:
+        return "", False
+    if not chunk.endswith("\n") and len(chunk) > max_bytes:
+        while True:
+            rest = stream.readline(65536)
+            if not rest or rest.endswith("\n"):
+                break
+        return "", True
+    if len(chunk.rstrip("\r\n").encode("utf-8")) > max_bytes:
+        return "", True
+    return chunk, False
+
+
 def serve_mcp_stdio(
     stdin: IO[str] | None = None,
     stdout: IO[str] | None = None,
@@ -336,7 +369,15 @@ def serve_mcp_stdio(
     in_stream = stdin if stdin is not None else sys.stdin
     out_stream = stdout if stdout is not None else sys.stdout
     server = QuipuMCPServer()
-    for raw_line in in_stream:
+    while True:
+        raw_line, too_long = _read_bounded_line(in_stream)
+        if too_long:
+            err = _jsonrpc_error(None, -32600, f"Request line exceeds {_MAX_LINE_BYTES} bytes")
+            out_stream.write(json.dumps(err, ensure_ascii=False) + "\n")
+            out_stream.flush()
+            continue
+        if not raw_line:
+            break
         line = raw_line.strip()
         if not line:
             continue

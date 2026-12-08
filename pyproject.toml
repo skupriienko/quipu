@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quipu"
-version = "2.0.0"
-description = "Standalone QUIPU/2.0 & QUIPU/1.0 (.quipu) AI-Native Structured Data, Columnar Arithmetic & Cryptographic Provenance Format"
+version = "2.0.2"
+description = "Eliminate YAML coercion bugs, repeated JSON keys, and unverified LLM payload drift using typed @table grids, 10-law static verification, and SHA-256 knot seals."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }

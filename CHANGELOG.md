@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-08
+
+### Added
+- Concise technical specification in `docs/spec.md` covering `QUIPU/2.0` / `QUIPU/1.0` primitives, 10-law static verification, and Pure Safe Rust worker architecture.
+- Pain-first `pyproject.toml` description and refreshed `README.md` with version badge, `## Technical Architecture & Specialist Reference`, `## When NOT to Use`, and `## Maintainer`.
+
 ## [2.0.0] - 2026-11-25
 
 ### Added

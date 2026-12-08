@@ -1,5 +1,6 @@
 # quipu
 
+[![Version: 2.0.2](https://img.shields.io/badge/version-2.0.2-blue.svg)](CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
@@ -53,7 +54,9 @@ JSON, YAML, and TOML each solve a narrow slice of structured data exchange while
 
 ---
 
-## Architecture
+## Technical Architecture & Specialist Reference
+
+See [docs/spec.md](docs/spec.md) and [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the formal specification.
 
 ```text
   QUIPU/1.0 Wire (~= QUIPU/1.0) ──▶ parse() [7 Laws: QLAW_01..07] ──┐
@@ -325,7 +328,7 @@ Appendix A of [docs/SPECIFICATION.md](docs/SPECIFICATION.md) ships **6 positive 
 
 ## Documentation & Examples
 
-- **Formal Specification**: [docs/SPECIFICATION.md](docs/SPECIFICATION.md) — RFC-grade wire specification covering Conformance Profiles A–D, conflict-free EBNF, byte-exact lexical escaping, canonical SHA-256 sealing, `auto_table` column inference, `QLAW_00`..`QLAW_10`, operational renderers (`MAX_ASCII_CHARS = 8_000`), CLI & MCP (`2024-11-05`) contracts, `application/quipu` media-type template, 18 normative interoperability test vectors, and heritage glossary.
+- **Formal Specification**: [docs/spec.md](docs/spec.md) (concise) and [docs/SPECIFICATION.md](docs/SPECIFICATION.md) (RFC-grade wire specification covering Conformance Profiles A–D, conflict-free EBNF, byte-exact lexical escaping, canonical SHA-256 sealing, `auto_table` column inference, `QLAW_00`..`QLAW_10`, operational renderers (`MAX_ASCII_CHARS = 8_000`), CLI & MCP (`2024-11-05`) contracts, `application/quipu` media-type template, 18 normative interoperability test vectors, and heritage glossary).
 - **Cookbook & Patterns**: [docs/EXAMPLES.md](docs/EXAMPLES.md) — End-to-end recipes for configs, double-entry ledgers, banded telemetry, decorators, compatibility shims, CLI, and MCP JSON-RPC.
 - **Runnable `.quipu` Fixtures**:
   - [examples/config_lax.quipu](examples/config_lax.quipu) — Ergonomic headerless config with comments
@@ -334,6 +337,10 @@ Appendix A of [docs/SPECIFICATION.md](docs/SPECIFICATION.md) ships **6 positive 
   - [examples/legacy_v1.quipu](examples/legacy_v1.quipu) — Sealed `QUIPU/1.0` packet for backward-compatibility testing
 
 ---
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ## License
 

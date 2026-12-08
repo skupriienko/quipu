@@ -53,3 +53,28 @@ def test_compute_quipu_seal_matches_scan_and_seal() -> None:
     assert seal.knot == scanned["knot"]
     assert seal.sha256 == scanned["sha256"]
     assert seal.reconciled is True
+
+
+def test_mcp_2026_protocol_and_line_length_guard() -> None:
+    import io
+    import json
+
+    from quipu.mcp_server import _MAX_LINE_BYTES, serve_mcp_stdio
+
+    oversized = "a" * (_MAX_LINE_BYTES + 10)
+    init_req = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {"protocolVersion": "2026-07-28"},
+        }
+    )
+    inp = io.StringIO(f"{oversized}\n{init_req}\n")
+    out = io.StringIO()
+    rc = serve_mcp_stdio(stdin=inp, stdout=out)
+    assert rc == 0
+    resps = [json.loads(line) for line in out.getvalue().splitlines() if line.strip()]
+    assert len(resps) == 2
+    assert resps[0]["error"]["code"] == -32600
+    assert resps[1]["result"]["protocolVersion"] == "2026-07-28"

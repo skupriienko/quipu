@@ -88,7 +88,7 @@ from .mcp_server import QuipuMCPServer, serve_mcp_stdio
 from .rust_core import active_backend, scan_and_seal
 from .verifier import benchmark_quipu_vs_json, verify, verify_quipu
 
-__version__ = "2.0.0"
+__version__ = "2.0.2"
 
 __all__ = [
     "DEFAULT_QUIPU_VERSION",

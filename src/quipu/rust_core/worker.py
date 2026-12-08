@@ -37,10 +37,31 @@ def _find_rust_binary() -> Path | None:
 
 
 def _close_pipes(proc: subprocess.Popen[bytes]) -> None:
-    for stream in (proc.stdin, proc.stdout, proc.stderr):
+    for stream in (proc.stdin, proc.stdout):
         if stream is not None:
-            with contextlib.suppress(OSError):
+            with contextlib.suppress(BrokenPipeError, OSError):
                 stream.close()
+
+
+def _terminate_proc_safely(proc: subprocess.Popen[bytes] | None) -> None:
+    if proc is None:
+        return
+    _close_pipes(proc)
+    if proc.poll() is None:
+        try:
+            proc.terminate()
+            proc.wait(timeout=2.0)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(OSError, subprocess.SubprocessError):
+                proc.kill()
+                proc.wait(timeout=1.0)
+        except (OSError, subprocess.SubprocessError):
+            with contextlib.suppress(OSError, subprocess.SubprocessError):
+                proc.kill()
+                proc.wait(timeout=1.0)
+    else:
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            proc.wait(timeout=2.0)
 
 
 def shutdown_worker() -> None:
@@ -49,17 +70,7 @@ def shutdown_worker() -> None:
     with _LOCK:
         proc = _PROC
         _PROC = None
-        if proc is not None:
-            if proc.poll() is None:
-                try:
-                    if proc.stdin is not None:
-                        proc.stdin.close()
-                    proc.terminate()
-                    proc.wait(timeout=2.0)
-                except (OSError, subprocess.TimeoutExpired):
-                    proc.kill()
-                    proc.wait(timeout=2.0)
-            _close_pipes(proc)
+        _terminate_proc_safely(proc)
 
 
 atexit.register(shutdown_worker)
@@ -67,8 +78,11 @@ atexit.register(shutdown_worker)
 
 def _ensure_worker() -> subprocess.Popen[bytes] | None:
     global _PROC
-    if _PROC is not None and _PROC.poll() is None:
-        return _PROC
+    if _PROC is not None:
+        if _PROC.poll() is None:
+            return _PROC
+        _terminate_proc_safely(_PROC)
+        _PROC = None
     binary = _find_rust_binary()
     if binary is None:
         return None
@@ -77,7 +91,7 @@ def _ensure_worker() -> subprocess.Popen[bytes] | None:
             [str(binary), "--worker"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
         )
     except OSError:
         _PROC = None
@@ -107,10 +121,7 @@ def _call_worker(text: str) -> dict[str, Any] | None:
                 return parsed
             return None
         except (OSError, ValueError, json.JSONDecodeError):
-            if proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=2.0)
-            _close_pipes(proc)
+            _terminate_proc_safely(proc)
             global _PROC
             _PROC = None
             return None
