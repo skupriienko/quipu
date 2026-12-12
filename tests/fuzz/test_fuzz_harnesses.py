@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import atheris
 import pytest
+
+atheris = pytest.importorskip("atheris")
 
 import quipu
 from quipu.rust_core import scan_and_seal_py
