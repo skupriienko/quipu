@@ -7,7 +7,6 @@ import pytest
 import quipu
 from quipu.rust_core import scan_and_seal_py
 
-
 atheris = pytest.importorskip("atheris")
 
 
