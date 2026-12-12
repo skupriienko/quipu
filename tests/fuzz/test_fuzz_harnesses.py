@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-atheris = pytest.importorskip("atheris")
-
 import quipu
 from quipu.rust_core import scan_and_seal_py
+
+
+atheris = pytest.importorskip("atheris")
 
 
 def _fuzz_one_input(data: bytes) -> None:
