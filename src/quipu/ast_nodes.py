@@ -14,8 +14,11 @@ from typing import Any
 
 QUIPU_V1 = "QUIPU/1.0"
 QUIPU_V2 = "QUIPU/2.0"
+QUIPU_V2_1 = "QUIPU/2.1"
 DEFAULT_QUIPU_VERSION = QUIPU_V2
-SUPPORTED_QUIPU_VERSIONS: frozenset[str] = frozenset({QUIPU_V1, QUIPU_V2})
+DEFAULT_SCHEMA_URI = "https://quipu-format.org/schemas/quipu/2.1"
+DEFAULT_SCHEMA_DIALECT = "json-schema-2020-12"
+SUPPORTED_QUIPU_VERSIONS: frozenset[str] = frozenset({QUIPU_V1, QUIPU_V2, QUIPU_V2_1})
 
 MAX_QUIPU_BYTES = 10_485_760  # 10 MiB input safety ceiling (CWE-400)
 MAX_QUIPU_DEPTH = 32  # Bounded nesting depth against stack exhaustion
@@ -112,16 +115,18 @@ def _bit(flag: bool) -> str:
 
 
 def normalize_quipu_version(version: str | None) -> str:
-    """Normalizes version strings ('1.0', '2.0', 'v2', 'QUIPU/2.0') to canonical headers."""
+    """Normalizes version strings ('1.0', '2.0', '2.1', 'QUIPU/2.1') to canonical headers."""
     if version is None:
         return DEFAULT_QUIPU_VERSION
     upper = str(version).strip().upper()
+    if upper in (QUIPU_V2_1, "2.1", "V2.1"):
+        return QUIPU_V2_1
     if upper in (QUIPU_V2, "2.0", "2", "V2"):
         return QUIPU_V2
     if upper in (QUIPU_V1, "1.0", "1", "V1"):
         return QUIPU_V1
     raise QuipuSyntaxError(
-        f"Unsupported QUIPU version {version!r}; expected 'QUIPU/1.0' or 'QUIPU/2.0'"
+        f"Unsupported QUIPU version {version!r}; expected 'QUIPU/1.0', 'QUIPU/2.0', or 'QUIPU/2.1'"
     )
 
 
@@ -549,6 +554,8 @@ class QuipuDocument:
     tag: str | None = None
     parent: str | None = None
     hub: str | None = None
+    schema_uri: str | None = None
+    dialect: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -563,6 +570,8 @@ class QuipuDocument:
             "tag": self.tag,
             "parent": self.parent,
             "hub": self.hub,
+            "schema": self.schema_uri,
+            "dialect": self.dialect,
         }
         out.update({k: v for k, v in v2_headers.items() if v is not None})
         return out
@@ -582,4 +591,6 @@ class QuipuDocument:
             tag=str(data["tag"]) if data.get("tag") is not None else None,
             parent=str(data["parent"]) if data.get("parent") is not None else None,
             hub=str(data["hub"]) if data.get("hub") is not None else None,
+            schema_uri=str(data["schema"]) if data.get("schema") is not None else None,
+            dialect=str(data["dialect"]) if data.get("dialect") is not None else None,
         )

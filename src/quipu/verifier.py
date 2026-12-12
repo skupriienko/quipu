@@ -26,6 +26,7 @@ from .ast_nodes import (
     MAX_QUIPU_DEPTH,
     MAX_WORKING_ROWS,
     QUIPU_V2,
+    QUIPU_V2_1,
     AdminTier,
     CordAlias,
     CordSpin,
@@ -47,6 +48,10 @@ from .codec import (
     quipu_to_data,
     serialize_quipu_body,
 )
+from .schema_2_1 import (
+    check_qlaw_11_schema_conformance,
+    check_qlaw_12_ref_integrity,
+)
 
 _V1_LAWS = [
     "QLAW_01_MERKLE_SEAL",
@@ -62,6 +67,11 @@ _V2_LAWS = [
     "QLAW_08_BALANCE_BOUNDS",
     "QLAW_09_ACYCLIC_SUM_DAG",
     "QLAW_10_HEADER_TIER_AND_LINEAGE",
+]
+
+_V2_1_LAWS = [
+    "QLAW_11_SCHEMA_CONFORMANCE",
+    "QLAW_12_REF_INTEGRITY",
 ]
 
 _PARENT_KNOT_RE = re.compile(r"^(?:[a-z][a-z0-9_]{1,15}-[0-9a-f]{12}|none)$")
@@ -162,7 +172,7 @@ def _check_seal(
 
 
 def _check_v2_header_and_tags(doc: QuipuDocument, findings: list[dict[str, str]]) -> None:
-    if doc.version != QUIPU_V2:
+    if doc.version not in (QUIPU_V2, QUIPU_V2_1):
         return
     if doc.parent is not None and not _PARENT_KNOT_RE.match(doc.parent):
         _add_finding(
@@ -391,7 +401,7 @@ def _check_v2_top_cord(
 def _check_v2_table_meta(
     table: QuipuTable, path: str, doc: QuipuDocument, findings: list[dict[str, str]]
 ) -> None:
-    if doc.version != QUIPU_V2:
+    if doc.version not in (QUIPU_V2, QUIPU_V2_1):
         return
     if table.layout is not None and table.layout not in _VALID_LAYOUTS:
         _add_finding(
@@ -438,7 +448,7 @@ def _validate_table(
                 )
     for tc in table.top_cords:
         _check_v1_top_cord(table, tc, path, findings)
-        if doc.version == QUIPU_V2:
+        if doc.version in (QUIPU_V2, QUIPU_V2_1):
             _check_v2_top_cord(table, tc, path, findings)
     _check_v2_table_meta(table, path, doc, findings)
 
@@ -446,7 +456,7 @@ def _validate_table(
 def _validate_node_v2_meta(
     node: QuipuNode, path: str, doc: QuipuDocument, findings: list[dict[str, str]]
 ) -> None:
-    if doc.version != QUIPU_V2:
+    if doc.version not in (QUIPU_V2, QUIPU_V2_1):
         return
     for label, tag in (("unit", node.meta.unit), ("wrap", node.meta.wrap)):
         if tag is not None and not _SAFE_TAG_RE.match(tag):
@@ -618,7 +628,7 @@ def _resolve_alias_step(
             f"Cyclic alias chain detected at *{alias_val.target}",
         )
         return
-    if doc.version == QUIPU_V2 and alias_depth + 1 > MAX_COMPOUND_SUM_DEPTH:
+    if doc.version in (QUIPU_V2, QUIPU_V2_1) and alias_depth + 1 > MAX_COMPOUND_SUM_DEPTH:
         _add_finding(
             findings,
             "QLAW_09_ACYCLIC_SUM_DAG",
@@ -738,11 +748,19 @@ def verify_quipu(
         doc = doc_or_text
 
     findings: list[dict[str, str]] = []
-    laws_checked = _V1_LAWS + (_V2_LAWS if doc.version == QUIPU_V2 else [])
+    laws_checked = list(_V1_LAWS)
+    if doc.version in (QUIPU_V2, QUIPU_V2_1):
+        laws_checked.extend(_V2_LAWS)
+    if doc.version == QUIPU_V2_1:
+        laws_checked.extend(_V2_1_LAWS)
     _check_seal(doc, require_seal, findings)
     _check_v2_header_and_tags(doc, findings)
     anchors, cords_count, tables_count = _walk_document(doc, findings)
     alias_expansions = _check_aliases_graph(doc, anchors, findings)
+    if doc.version == QUIPU_V2_1:
+        data = quipu_to_data(doc)
+        check_qlaw_12_ref_integrity(data, findings)
+        check_qlaw_11_schema_conformance(data, findings)
     valid = len(findings) == 0
     return {
         "valid": valid,

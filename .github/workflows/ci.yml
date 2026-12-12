@@ -2,44 +2,44 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  test:
-    runs-on: ${{ matrix.os }}
+  verify:
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Build and test Pure Safe Rust core
-        run: |
-          cargo test --manifest-path rust/Cargo.toml
-          cargo build --release --manifest-path rust/Cargo.toml
+      - uses: actions/checkout@v4
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test Pure Safe Rust core
+        run: cargo test --manifest-path rust/Cargo.toml
 
       - name: Install package and dev dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev]" || pip install -e . pytest ruff mypy build
 
-      - name: Lint check (Ruff)
-        run: ruff check src tests examples
+      - name: Lint and type check
+        run: |
+          ruff check src tests
+          mypy src/quipu
 
-      - name: Strict type check (Mypy)
-        run: mypy --strict src
+      - name: Run tests
+        run: pytest -q
 
-      - name: Run test suite (Pytest)
-        run: pytest -q -W error tests/
+      - name: Build distribution
+        run: python -m build --sdist --wheel

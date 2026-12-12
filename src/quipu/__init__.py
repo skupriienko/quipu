@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from .ast_nodes import (
     DEFAULT_QUIPU_VERSION,
+    DEFAULT_SCHEMA_DIALECT,
+    DEFAULT_SCHEMA_URI,
     MAX_ALIAS_EXPANSIONS,
     MAX_COMPOUND_SUM_DEPTH,
     MAX_QUIPU_BYTES,
@@ -19,6 +21,7 @@ from .ast_nodes import (
     MAX_WORKING_ROWS,
     QUIPU_V1,
     QUIPU_V2,
+    QUIPU_V2_1,
     SCALE_BUCKETS,
     SUPPORTED_QUIPU_VERSIONS,
     VALID_COLUMN_TYPES,
@@ -86,9 +89,19 @@ from .compat import (
 )
 from .mcp_server import QuipuMCPServer, serve_mcp_stdio
 from .rust_core import active_backend, scan_and_seal
+from .schema_2_1 import (
+    check_qlaw_11_schema_conformance,
+    check_qlaw_12_ref_integrity,
+    json_schema_2020_12_to_quipu,
+    load_quipu_2_1_meta_schema,
+    openapi_3_1_to_quipu,
+    quipu_to_json_schema_2020_12,
+    quipu_to_openapi_3_1,
+    validate_quipu_2_1,
+)
 from .verifier import benchmark_quipu_vs_json, verify, verify_quipu
 
-__version__ = "2.0.2"
+__version__ = "2.1.1"
 
 __all__ = [
     "DEFAULT_QUIPU_VERSION",
@@ -100,6 +113,9 @@ __all__ = [
     "MAX_WORKING_ROWS",
     "QUIPU_V1",
     "QUIPU_V2",
+    "QUIPU_V2_1",
+    "DEFAULT_SCHEMA_URI",
+    "DEFAULT_SCHEMA_DIALECT",
     "SCALE_BUCKETS",
     "SUPPORTED_QUIPU_VERSIONS",
     "VALID_COLUMN_TYPES",
@@ -145,19 +161,24 @@ __all__ = [
     "encode_urton_14bit",
     "is_quipu_v1",
     "is_quipu_v2",
+    "json_schema_2020_12_to_quipu",
     "json_to_quipu",
     "link_quipus",
     "load",
+    "load_quipu_2_1_meta_schema",
     "loads",
     "loads_quipu",
     "main",
     "normalize_quipu_version",
+    "openapi_3_1_to_quipu",
     "parse",
     "parse_quipu",
     "project_quota_population",
     "quantize_bucket",
     "quipu_to_data",
     "quipu_to_json",
+    "quipu_to_json_schema_2020_12",
+    "quipu_to_openapi_3_1",
     "render_quipu_ascii",
     "render_quipu_micro",
     "sample_quipu",
@@ -166,6 +187,9 @@ __all__ = [
     "serialize_quipu_body",
     "serve_mcp_stdio",
     "upgrade_quipu_to_v2",
+    "validate_quipu_2_1",
     "verify",
     "verify_quipu",
+    "check_qlaw_11_schema_conformance",
+    "check_qlaw_12_ref_integrity",
 ]

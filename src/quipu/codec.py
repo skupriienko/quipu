@@ -18,11 +18,14 @@ from typing import IO, Any
 
 from .ast_nodes import (
     DEFAULT_QUIPU_VERSION,
+    DEFAULT_SCHEMA_DIALECT,
+    DEFAULT_SCHEMA_URI,
     MAX_ALIAS_EXPANSIONS,
     MAX_QUIPU_BYTES,
     MAX_QUIPU_DEPTH,
     QUIPU_V1,
     QUIPU_V2,
+    QUIPU_V2_1,
     SUPPORTED_QUIPU_VERSIONS,
     VALID_COLUMN_TYPES,
     AdminTier,
@@ -250,7 +253,16 @@ def _validate_v2_header_attrs(
     for v2_attr in ("tier", "tag", "parent", "hub"):
         if v2_attr in kv and ver_str == QUIPU_V1:
             raise QuipuSyntaxError(
-                f"Header '{v2_attr}=...' requires QUIPU/2.0", hdr_tok.line, hdr_tok.col
+                f"Header '{v2_attr}=...' requires QUIPU/2.0 or QUIPU/2.1",
+                hdr_tok.line,
+                hdr_tok.col,
+            )
+    for v21_attr in ("schema", "dialect"):
+        if v21_attr in kv and ver_str == QUIPU_V1:
+            raise QuipuSyntaxError(
+                f"Header '{v21_attr}=...' requires QUIPU/2.1",
+                hdr_tok.line,
+                hdr_tok.col,
             )
     if "tier" not in kv:
         return None
@@ -327,6 +339,8 @@ class _Parser:
             "tag": None,
             "parent": None,
             "hub": None,
+            "schema_uri": None,
+            "dialect": None,
         }
         if self._cur().kind == "HEADER_OP":
             hdr = self._parse_header()
@@ -366,6 +380,8 @@ class _Parser:
             tag=hdr["tag"],
             parent=hdr["parent"],
             hub=hdr["hub"],
+            schema_uri=hdr["schema_uri"],
+            dialect=hdr["dialect"],
         )
 
     def _parse_header_kv(self) -> dict[str, str]:
@@ -414,6 +430,8 @@ class _Parser:
             "tag": kv.get("tag"),
             "parent": kv.get("parent"),
             "hub": kv.get("hub"),
+            "schema_uri": kv.get("schema"),
+            "dialect": kv.get("dialect"),
         }
 
     def _parse_seal(self) -> QuipuSeal:
@@ -1124,9 +1142,13 @@ def _format_node(node: QuipuNode, indent: int = 0) -> str:
 def _format_header_line(doc: QuipuDocument) -> str:
     doc_id_q = json.dumps(doc.doc_id, ensure_ascii=False)
     base = f"~= {doc.version} id={doc_id_q} mode={doc.mode.value}"
-    if doc.version != QUIPU_V2:
+    if doc.version not in (QUIPU_V2, QUIPU_V2_1):
         return base
     extras: list[str] = []
+    if doc.schema_uri is not None:
+        extras.append(f"schema={json.dumps(doc.schema_uri, ensure_ascii=False)}")
+    if doc.dialect is not None:
+        extras.append(f"dialect={json.dumps(doc.dialect, ensure_ascii=False)}")
     if doc.admin_tier is not None:
         extras.append(f"tier={doc.admin_tier.value}")
     if doc.tag is not None:
@@ -1281,6 +1303,8 @@ def data_to_quipu(
     default_spin: str = "Z",
     default_tier: str = "T0",
     version: str = DEFAULT_QUIPU_VERSION,
+    schema_uri: str | None = None,
+    dialect: str | None = None,
 ) -> QuipuDocument:
     """Builds a QuipuDocument AST from any JSON-compatible Python data structure."""
     resolved_ver = normalize_quipu_version(version)
@@ -1292,7 +1316,14 @@ def data_to_quipu(
         default_tier=CordTier(default_tier),
         depth=0,
     )
-    doc = QuipuDocument(doc_id=doc_id, mode=qmode, version=resolved_ver, root=root)
+    doc = QuipuDocument(
+        doc_id=doc_id,
+        mode=qmode,
+        version=resolved_ver,
+        root=root,
+        schema_uri=schema_uri,
+        dialect=dialect,
+    )
     if qmode == QuipuMode.SEALED:
         doc.seal = compute_quipu_seal(serialize_quipu_body(doc, include_header=True))
     return doc
@@ -1511,7 +1542,7 @@ def render_quipu_micro(doc: QuipuDocument) -> str:
     )
     knots_sum = encode_incan_knots(stats[5])
     extra = ""
-    if doc.version == QUIPU_V2:
+    if doc.version in (QUIPU_V2, QUIPU_V2_1):
         u14 = encode_urton_14bit(
             doc.root.meta, has_numeric=(stats[5] != 0), is_table=(stats[0] > 0)
         )
@@ -1736,7 +1767,71 @@ def _sample_v2_metas(
     )
 
 
+def _sample_quipu_v2_1_doc() -> QuipuDocument:
+    """Builds a canonical, schema-first QUIPU/2.1 sample document."""
+    return data_to_quipu(
+        {
+            "@info": {
+                "title": "Edge Gateway Contract",
+                "version": "2.1.1",
+                "summary": "Schema-first QUIPU/2.1 service manifest",
+            },
+            "@components": {
+                "schemas": {
+                    "StageMetric": {
+                        "type": "object",
+                        "required": ["stage", "tokens", "passed"],
+                        "properties": {
+                            "stage": {"type": "string", "minLength": 1},
+                            "tokens": {"type": "integer", "minimum": 0},
+                            "passed": {"type": "boolean"},
+                        },
+                        "additionalProperties": False,
+                    }
+                }
+            },
+            "@schema": {
+                "type": "object",
+                "required": ["service", "metrics"],
+                "properties": {
+                    "service": {"type": "string", "minLength": 1},
+                    "metrics": {
+                        "type": "array",
+                        "items": {"$ref": "#/@components/schemas/StageMetric"},
+                    },
+                },
+            },
+            "@operations": {
+                "recordMetric": {
+                    "summary": "Record a stage metric",
+                    "method": "POST",
+                    "path": "/metrics",
+                    "idempotent": False,
+                    "input": {"$ref": "#/@components/schemas/StageMetric"},
+                    "output": {
+                        "type": "object",
+                        "required": ["accepted"],
+                        "properties": {"accepted": {"type": "boolean"}},
+                    },
+                }
+            },
+            "service": "edge-gateway",
+            "metrics": [
+                {"stage": "lint_check", "tokens": 42, "passed": True},
+                {"stage": "unit_tests", "tokens": 118, "passed": True},
+            ],
+        },
+        doc_id="service.contract.v2_1",
+        mode="sealed",
+        version=QUIPU_V2_1,
+        schema_uri=DEFAULT_SCHEMA_URI,
+        dialect=DEFAULT_SCHEMA_DIALECT,
+    )
+
+
 def _sample_quipu_doc(resolved: str) -> QuipuDocument:
+    if resolved == QUIPU_V2_1:
+        return _sample_quipu_v2_1_doc()
     is_v2 = resolved == QUIPU_V2
     top_cords, retries_meta, service_meta, metrics_meta, webhook_meta = _sample_v2_metas(is_v2)
     root = QuipuNode(

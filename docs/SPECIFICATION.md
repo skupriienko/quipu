@@ -572,6 +572,7 @@ Invoking `quipu` with no subcommand defaults to `quipu sample --format-version 2
 | :--- | :--- | :--- | :--- | :--- |
 | `sample` | Built-in generator | `--format-version`, `--json` | Emits canonical sample | Error |
 | `verify` | `--file` or built-in sample | `--file`, `--json` | `report["valid"] is True` | `VIOLATION`, `SYNTAX_ERROR`, `SAFETY_VIOLATION`, or I/O error |
+| `schema` | `--file` or built-in 2.1 sample | `--file`, `--schema-action`, `--mode`, `--json` | `valid` / projected OpenAPI 3.1 / JSON Schema 2020-12 | `QLAW_11` / `QLAW_12` violation or I/O error |
 | `from-json` | `--file` (**REQUIRED**) | `--file`, `--mode`, `--format-version`, `--json` | Emits `.quipu` wire | Missing `--file`, invalid JSON, or error |
 | `to-json` | `--file` or built-in sample | `--file` | Emits indented UTF-8 JSON | Parse or I/O error |
 | `bench` | `--file` (`.quipu` or `.json`) or sample | `--file`, `--json` | Emits byte/token metrics (files whose `lstrip()` starts with `~=` decode as `.quipu`; others parse as JSON) | Parse or I/O error |

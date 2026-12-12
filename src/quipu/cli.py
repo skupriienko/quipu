@@ -29,11 +29,20 @@ from .compat import (
     upgrade_quipu_to_v2,
 )
 from .mcp_server import serve_mcp_stdio
+from .schema_2_1 import (
+    json_schema_2020_12_to_quipu,
+    load_quipu_2_1_meta_schema,
+    openapi_3_1_to_quipu,
+    quipu_to_json_schema_2020_12,
+    quipu_to_openapi_3_1,
+    validate_quipu_2_1,
+)
 from .verifier import benchmark_quipu_vs_json, verify_quipu
 
 _QUIPU_CLI_ACTIONS = (
     "sample",
     "verify",
+    "schema",
     "from-json",
     "to-json",
     "bench",
@@ -184,12 +193,71 @@ def _action_bench(args: argparse.Namespace, as_json: bool) -> int:
     return 0
 
 
+def _action_schema(args: argparse.Namespace, as_json: bool) -> int:
+    schema_action = getattr(args, "schema_action", "validate") or "validate"
+    file_arg = getattr(args, "file", None)
+    if schema_action == "meta-schema":
+        print(json.dumps(load_quipu_2_1_meta_schema(), indent=2, ensure_ascii=False))
+        return 0
+    if schema_action == "validate":
+        raw = (
+            _resolve_cli_path(file_arg).read_text(encoding="utf-8")
+            if file_arg
+            else sample_quipu("2.1")
+        )
+        report = validate_quipu_2_1(raw)
+        if as_json:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+        else:
+            status = "OK" if report["valid"] else "FAIL"
+            print(
+                f"[{status}] QUIPU/2.1 [{report['verdict']}] findings={report['findings_count']}"
+            )
+            for finding in report.get("findings", []):
+                print(f"  - [{finding['law']} @ {finding['path']}] {finding['message']}")
+        return 0 if report["valid"] else 1
+    if schema_action == "to-openapi":
+        raw = (
+            _resolve_cli_path(file_arg).read_text(encoding="utf-8")
+            if file_arg
+            else sample_quipu("2.1")
+        )
+        print(json.dumps(quipu_to_openapi_3_1(raw), indent=2, ensure_ascii=False))
+        return 0
+    if schema_action == "to-json-schema":
+        raw = (
+            _resolve_cli_path(file_arg).read_text(encoding="utf-8")
+            if file_arg
+            else sample_quipu("2.1")
+        )
+        print(json.dumps(quipu_to_json_schema_2020_12(raw), indent=2, ensure_ascii=False))
+        return 0
+    if not file_arg:
+        msg = f"Error: --file is required for 'quipu schema --schema-action {schema_action}'"
+        print(msg, file=sys.stderr)
+        return 1
+    payload = json.loads(_resolve_cli_path(file_arg).read_text(encoding="utf-8"))
+    mode = getattr(args, "mode", "sealed") or "sealed"
+    doc = (
+        openapi_3_1_to_quipu(payload, mode=mode)
+        if schema_action == "from-openapi"
+        else json_schema_2020_12_to_quipu(payload, mode=mode)
+    )
+    wire = dump_quipu(doc, recompute_seal=(mode == "sealed"))
+    if as_json:
+        print(json.dumps({"wire": wire, "version": doc.version}, indent=2, ensure_ascii=False))
+    else:
+        print(wire, end="")
+    return 0
+
+
 def _dispatch_quipu_action(action: str, args: argparse.Namespace, as_json: bool) -> int:
     if action == "mcp":
         return serve_mcp_stdio()
     handlers = {
         "sample": _action_sample,
         "verify": _action_verify,
+        "schema": _action_schema,
         "to-json": _action_to_json,
         "micro": _action_micro,
         "draw": _action_draw,
@@ -244,8 +312,22 @@ def _add_quipu_flags(parser: argparse.ArgumentParser) -> None:
         "--format-version",
         dest="format_version",
         default="2.0",
-        choices=["1.0", "2.0", "QUIPU/1.0", "QUIPU/2.0"],
+        choices=["1.0", "2.0", "2.1", "QUIPU/1.0", "QUIPU/2.0", "QUIPU/2.1"],
         help="Target QUIPU protocol version for sample or from-json (default: 2.0)",
+    )
+    parser.add_argument(
+        "--schema-action",
+        dest="schema_action",
+        default="validate",
+        choices=[
+            "validate",
+            "to-openapi",
+            "from-openapi",
+            "to-json-schema",
+            "from-json-schema",
+            "meta-schema",
+        ],
+        help="Sub-action for 'quipu schema'",
     )
     parser.add_argument(
         "--admin-tier",
