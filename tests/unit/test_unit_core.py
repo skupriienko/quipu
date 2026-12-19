@@ -17,8 +17,7 @@ from quipu.rust_core import (
 
 def test_rust_and_python_backends_produce_identical_seals() -> None:
     sample = (
-        "~= QUIPU/2.0 doc=unit.test mode=sealed\n\n"
-        "items: @table(a:int, b:bool) [\n  1, true\n]\n"
+        "~= QUIPU/2.0 doc=unit.test mode=sealed\n\nitems: @table(a:int, b:bool) [\n  1, true\n]\n"
     )
     rust_res = scan_and_seal(sample)
     py_res = scan_and_seal_py(sample)

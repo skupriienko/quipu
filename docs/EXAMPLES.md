@@ -233,8 +233,8 @@ meta = CordMeta(
 )
 print(quipu.encode_7bit(meta.spin, meta.tier, has_numeric=True, is_table=False))
 print(quipu.encode_14bit(meta, has_numeric=True, is_table=False))
-print(quipu.quantize_bucket(12))   # -> 15 (from SCALE_BUCKETS)
-print(quipu.quantize_bucket(1200)) # -> 1000 (clamped ceiling)
+print(quipu.quantize_bucket(12))  # -> 15 (from SCALE_BUCKETS)
+print(quipu.quantize_bucket(1200))  # -> 1000 (clamped ceiling)
 
 doc = quipu.parse(open("examples/telemetry_banded.quipu", encoding="utf-8").read())
 print(quipu.render_quipu_micro(doc))

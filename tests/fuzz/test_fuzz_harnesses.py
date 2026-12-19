@@ -28,7 +28,7 @@ def test_deterministic_atheris_corpus_sweep() -> None:
         b"",
         b"{a: 1, b: [true, null]}",
         b"~= QUIPU/2.0 doc=fuzz mode=sealed\n\nx: 1\n",
-        b"~= QUIPU/1.0 doc=fuzz\n\nrows: @table(k:str, v:int) [\n  \"a\", 1\n]\n",
+        b'~= QUIPU/1.0 doc=fuzz\n\nrows: @table(k:str, v:int) [\n  "a", 1\n]\n',
         b"\x00\xff\xfe{broken",
         b'{"escaped": "\\"}\\"',
     ]

@@ -71,7 +71,9 @@ assert report["valid"] is True and len(report["laws_checked"]) == 10
 summary_doc = quipu.distill_working_to_summary(ledger_wire)
 assert summary_doc.parent == report["knot"]
 
-hub_doc = quipu.link_quipus({"ledger": summary_doc, "config": quipu.sample_quipu_v1()}, hub_id="HubMain")
+hub_doc = quipu.link_quipus(
+    {"ledger": summary_doc, "config": quipu.sample_quipu_v1()}, hub_id="HubMain"
+)
 hub_wire = quipu.dump_quipu(hub_doc, recompute_seal=True)
 assert quipu.verify(hub_wire)["valid"] is True
 ```

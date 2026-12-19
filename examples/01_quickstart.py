@@ -15,10 +15,10 @@ def main() -> None:
     }
 
     wire = quipu.dumps(payload, doc_id="ci.quickstart", mode="sealed")
-    assert quipu.loads(wire) == payload
+    assert quipu.loads(wire) == payload  # noqa: S101
 
     report = quipu.verify(wire)
-    assert report["valid"] is True
+    assert report["valid"] is True  # noqa: S101
 
     print(f"Backend: {quipu.active_backend()} | Knot: {report['knot']}")
     print(quipu.draw(wire, max_rows=5))

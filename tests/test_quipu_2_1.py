@@ -131,17 +131,14 @@ def test_qlaw_12_ref_integrity_cyclic_and_cross_knot() -> None:
     rep = validate_quipu_2_1(cyclic_doc)
     assert rep["valid"] is False
     assert any(
-        f["law"] == "QLAW_12_REF_INTEGRITY" and "Cyclic" in f["message"]
-        for f in rep["findings"]
+        f["law"] == "QLAW_12_REF_INTEGRITY" and "Cyclic" in f["message"] for f in rep["findings"]
     )
 
     cross_doc = data_to_quipu(
         {
             "@schema": {
                 "type": "object",
-                "properties": {
-                    "user": {"$ref": "quipu://users-knot-01#/components/schemas/User"}
-                },
+                "properties": {"user": {"$ref": "quipu://users-knot-01#/components/schemas/User"}},
             },
             "user": {"id": "u-1"},
         },

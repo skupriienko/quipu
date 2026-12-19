@@ -20,9 +20,9 @@ def main() -> None:
     py_scan = scan_and_seal_py(fixture)
     t2 = time.perf_counter()
 
-    assert rust_scan["sha256"] == py_scan["sha256"]
-    assert rust_scan["knot"] == py_scan["knot"]
-    assert rust_scan["balanced"] is True
+    assert rust_scan["sha256"] == py_scan["sha256"]  # noqa: S101
+    assert rust_scan["knot"] == py_scan["knot"]  # noqa: S101
+    assert rust_scan["balanced"] is True  # noqa: S101
 
     data = quipu.loads(fixture)
     bench = quipu.benchmark_quipu_vs_json(data)

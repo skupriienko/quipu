@@ -36,9 +36,7 @@ _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _URI_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://[^\s]+$")
 
-_PRIMITIVE_TYPES = frozenset(
-    {"null", "boolean", "object", "array", "number", "integer", "string"}
-)
+_PRIMITIVE_TYPES = frozenset({"null", "boolean", "object", "array", "number", "integer", "string"})
 
 RefResolver = Callable[[str, str], Any]
 
@@ -252,8 +250,10 @@ def _validate_value_against_schema(
                         errors.append(f"{path}: string {val!r} does not match pattern {pat!r}")
                 except re.error as exc:
                     errors.append(f"{path}: invalid regex pattern {pat!r}: {exc}")
-        if "format" in schema and isinstance(schema["format"], str) and not _check_format(
-            val, schema["format"]
+        if (
+            "format" in schema
+            and isinstance(schema["format"], str)
+            and not _check_format(val, schema["format"])
         ):
             errors.append(f"{path}: string {val!r} failed format {schema['format']!r}")
 
@@ -668,11 +668,7 @@ def check_qlaw_11_schema_conformance(
         root_schema = data["@schema"]
         _check_schema_definition(root_schema, "$.@schema", findings)
         # Validate payload keys (excluding @-prefixed and $-prefixed schema metadata blocks)
-        payload = {
-            k: v
-            for k, v in data.items()
-            if not k.startswith("@") and not k.startswith("$")
-        }
+        payload = {k: v for k, v in data.items() if not k.startswith("@") and not k.startswith("$")}
         if payload:
             for err in _validate_value_against_schema(
                 payload, root_schema, data, "$", resolver=resolver
@@ -729,8 +725,7 @@ def _rewrite_refs_for_export(obj: Any, *, from_prefix: str, to_prefix: str) -> A
         return out
     if isinstance(obj, list):
         return [
-            _rewrite_refs_for_export(i, from_prefix=from_prefix, to_prefix=to_prefix)
-            for i in obj
+            _rewrite_refs_for_export(i, from_prefix=from_prefix, to_prefix=to_prefix) for i in obj
         ]
     return obj
 

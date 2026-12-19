@@ -16,7 +16,7 @@ def main() -> None:
         doc_id="pipeline.hub",
     )
     report = quipu.verify(hub_doc)
-    assert report["valid"] is True
+    assert report["valid"] is True  # noqa: S101
 
     hub_data = quipu.loads(quipu.dump_quipu(hub_doc))
     print(f"Hub '{hub_data['hub_id']}' linked {len(hub_data['members'])} packets")

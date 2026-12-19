@@ -210,9 +210,7 @@ def _action_schema(args: argparse.Namespace, as_json: bool) -> int:
             print(json.dumps(report, indent=2, ensure_ascii=False))
         else:
             status = "OK" if report["valid"] else "FAIL"
-            print(
-                f"[{status}] QUIPU/2.1 [{report['verdict']}] findings={report['findings_count']}"
-            )
+            print(f"[{status}] QUIPU/2.1 [{report['verdict']}] findings={report['findings_count']}")
             for finding in report.get("findings", []):
                 print(f"  - [{finding['law']} @ {finding['path']}] {finding['message']}")
         return 0 if report["valid"] else 1

@@ -200,7 +200,9 @@ quipu draw --file examples/ledger_sealed.quipu
 import quipu
 
 with open("examples/telemetry_banded.quipu", encoding="utf-8") as fh:
-    print(quipu.draw(fh.read(), max_rows=8))  # aliases: quipu.draw_quipu(), quipu.render_quipu_ascii()
+    print(
+        quipu.draw(fh.read(), max_rows=8)
+    )  # aliases: quipu.draw_quipu(), quipu.render_quipu_ascii()
 ```
 
 ### Example 1: Banded Telemetry, Anchors/Aliases, `~R`/`~V` Branches & `1E` Knot (`examples/telemetry_banded.quipu`)

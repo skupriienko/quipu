@@ -16,14 +16,18 @@ def _discover_pkg_dir() -> str:
     src = ROOT / "src"
     if src.is_dir():
         for child in sorted(src.iterdir()):
-            if child.is_dir() and not child.name.endswith(".egg-info") and (child / "__init__.py").is_file():
+            if (
+                child.is_dir()
+                and not child.name.endswith(".egg-info")
+                and (child / "__init__.py").is_file()
+            ):
                 return f"src/{child.name}"
     return "src"
 
 
 def _run(cmd: list[str]) -> int:
     print(f"+ {' '.join(cmd)}")
-    proc = subprocess.run(cmd, cwd=str(ROOT), check=False)  # nosec B603
+    proc = subprocess.run(cmd, cwd=str(ROOT), check=False)  # nosec B603  # noqa: S603
     return proc.returncode
 
 
