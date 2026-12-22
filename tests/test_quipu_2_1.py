@@ -25,7 +25,7 @@ from quipu import (
 
 
 def test_quipu_2_1_version_and_sample() -> None:
-    assert __version__ == "2.1.1"
+    assert __version__ == "2.1.3"
     wire = sample_quipu("2.1")
     assert wire.startswith("~= QUIPU/2.1 ")
     doc = parse_quipu(wire)

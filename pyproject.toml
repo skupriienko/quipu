@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quipu"
-version = "2.1.2"
+version = "2.1.3"
 description = "Eliminate YAML coercion bugs, repeated JSON keys, and unverified LLM payload drift using typed @table grids, 10-law static verification, and SHA-256 knot seals."
 readme = "README.md"
 authors = [

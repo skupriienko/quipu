@@ -101,7 +101,7 @@ from .schema_2_1 import (
 )
 from .verifier import benchmark_quipu_vs_json, verify, verify_quipu
 
-__version__ = "2.1.1"
+__version__ = "2.1.3"
 
 __all__ = [
     "DEFAULT_QUIPU_VERSION",
