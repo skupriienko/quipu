@@ -12,11 +12,20 @@
 ---
 
 ## The Problem
+
 JSON, YAML, and TOML each solve a narrow slice of structured data exchange while leaving recurring reliability, security, and verification gaps open in modern AI-assisted engineering:
+
+1. **YAML implicit coercion and alias bombs (`CWE-776`):** Unquoted `yes`/`no`/`on`/`off` coerce silently to booleans, and recursive YAML anchors enable exponential entity-expansion DoS.
+2. **JSON token bloat on uniform tables:** Repeating object keys across hundreds of rows wastes LLM context windows and triggers truncation under ~8KB CLI hook limits.
+3. **Zero in-band integrity or accounting checks:** Neither JSON, YAML, TOML, nor CSV can enforce `^sum`, `^net`, `^tol`, taint tiers (`@T0..@T3`), or cryptographic SHA-256 seals (`=~`) without an external schema validator.
 
 ## Quickstart
 
-See the sections below for `quipu` operational details.
+```bash
+pip install -e .
+quipu --help
+quipu verify examples/01_quickstart.quipu --json
+```
 
 ## Purpose & Target Use Cases
 
@@ -37,14 +46,16 @@ JSON, YAML, and TOML each solve a narrow slice of structured data exchange while
 
 ## Competitive Comparison Matrix
 
-See the sections below for `quipu` operational details.
+| Dimension | `quipu` (`QUIPU/2.0`) | `CUE` | `Dhall` | `Pkl` | `Jsonnet` | `KDL` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Lossless JSON bijection** | Yes | Subset | Evaluates to JSON | Evaluates to JSON | Evaluates to JSON | No (node tree) |
+| **Typed columnar `@table` grid** | Yes (`bool != int`) | No (struct lists) | No (record lists) | No (Listing) | No | No |
+| **Inline double-entry (`^net`, `^sum`, `^tol`)** | Yes (`QLAW_03`) | Manual constraints | No | No | No | No |
+| **Built-in SHA-256 tamper seal (`=~`)** | Yes (`QLAW_01`) | No | Import hashes only | No | No | No |
+| **Taint & mutability (`@T0..@T3`, `~Z`/`~S`)** | Yes (`QLAW_05`/`06`) | No | No | No | No | No |
+| **Zero-dependency Python stdlib codec** | Yes (`dependencies = []`) | Go binary | Haskell/Rust bin | JVM/native binary | C++/Go binary | Rust/JS libs |
 
-| Dimension | `quipu` | Ad-hoc Scripts | Heavyweight Platforms | Manual Workflow |
-| :--- | :---: | :---: | :---: | :---: |
-| Offline deterministic execution | Yes | Partial | No (cloud/JVM) | No |
-| Zero heavyweight runtime deps | Yes | Yes | No | N/A |
-| Structured verification / tests | Yes | Rarely | Complex setup | Error-prone |
-| Local CI / reproducible output | Yes | Unreliable | Vendor-locked | Manual |
+See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for competitor profiles, cited research, and when to choose alternatives instead.
 
 ## Format Comparison
 
