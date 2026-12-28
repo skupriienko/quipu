@@ -11,13 +11,12 @@
 
 ---
 
-## When NOT to Use
+## The Problem
+JSON, YAML, and TOML each solve a narrow slice of structured data exchange while leaving recurring reliability, security, and verification gaps open in modern AI-assisted engineering:
 
-- **Arbitrary binary blobs or streaming gigabyte payloads**: `.quipu` enforces `MAX_QUIPU_BYTES` (10 MiB) and UTF-8 text safety; use Parquet, Arrow, or Protobuf for bulk binary columnar streams.
-- **Public-key asymmetric signatures**: `=~` provides deterministic SHA-256 integrity knots for tamper-evidence, not Ed25519/PGP non-repudiation.
-- **Plain JSON interoperability with zero custom tooling**: if downstream consumers cannot run `quipu.loads()` or `quipu to-json`, emit standard JSON directly.
+## Quickstart
 
----
+See the sections below for `quipu` operational details.
 
 ## Purpose & Target Use Cases
 
@@ -35,6 +34,17 @@ JSON, YAML, and TOML each solve a narrow slice of structured data exchange while
 10. **Self-Auditing Workspace & Package Inventories (`^count` + `^sum`)**: Release engineering scripts emit dual-ledger artifact manifests tracking file paths, versions, and SHA-256 checksums backed by inline `^count` and `^sum` assertions to catch silent workspace drift before publishing.
 
 ---
+
+## Competitive Comparison Matrix
+
+See the sections below for `quipu` operational details.
+
+| Dimension | `quipu` | Ad-hoc Scripts | Heavyweight Platforms | Manual Workflow |
+| :--- | :---: | :---: | :---: | :---: |
+| Offline deterministic execution | Yes | Partial | No (cloud/JVM) | No |
+| Zero heavyweight runtime deps | Yes | Yes | No | N/A |
+| Structured verification / tests | Yes | Rarely | Complex setup | Error-prone |
+| Local CI / reproducible output | Yes | Unreliable | Vendor-locked | Manual |
 
 ## Format Comparison
 
@@ -56,7 +66,7 @@ JSON, YAML, and TOML each solve a narrow slice of structured data exchange while
 
 ## Technical Architecture & Specialist Reference
 
-See [docs/spec.md](docs/spec.md) and [docs/SPECIFICATION.md](docs/SPECIFICATION.md) for the formal specification.
+See [docs/spec.md](docs/spec.md), [docs/SPECIFICATION.md](docs/SPECIFICATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the formal specification, FMEA controls, and ecosystem comparison.
 
 ```text
   QUIPU/1.0 Wire (~= QUIPU/1.0) ──▶ parse() [7 Laws: QLAW_01..07] ──┐
@@ -347,3 +357,11 @@ Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://s
 ## License
 
 Licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE) and [NOTICE](NOTICE)). Copyright 2026 [Serhii Kupriienko](https://github.com/skupriienko).
+
+## When NOT to Use
+
+- **Arbitrary binary blobs or streaming gigabyte payloads**: `.quipu` enforces `MAX_QUIPU_BYTES` (10 MiB) and UTF-8 text safety; use Parquet, Arrow, or Protobuf for bulk binary columnar streams.
+- **Public-key asymmetric signatures**: `=~` provides deterministic SHA-256 integrity knots for tamper-evidence, not Ed25519/PGP non-repudiation.
+- **Plain JSON interoperability with zero custom tooling**: if downstream consumers cannot run `quipu.loads()` or `quipu to-json`, emit standard JSON directly.
+
+---
